@@ -95,6 +95,22 @@ struct SandboxSettingsView: View {
             }
 
             Section {
+                NavigationLink("Run Log") { RunLogView() }
+                Button(copied ? String(localized: "Copied") : String(localized: "Copy Run Log")) {
+                    UIPasteboard.general.string = WCLogRead()
+                    copied = true
+                    Task {
+                        try? await Task.sleep(nanoseconds: 1_200_000_000)
+                        copied = false
+                    }
+                }
+            } header: {
+                Text("Diagnostics Log")
+            } footer: {
+                Text("Everything the sandbox code logs, plus the last crash reason. Written to Documents/wclab.log.")
+            }
+
+            Section {
                 Button(isRunning ? String(localized: "Running Self-Check…") : String(localized: "Run Sandbox Self-Check")) { runDiagnostics() }
                     .disabled(isRunning)
                 if let diagnostics {
@@ -167,5 +183,36 @@ struct DiagnosticsTextView: View {
                 }
             }
         }
+    }
+}
+
+/// Documents/wclab.log 的内容。卡死/闪退之后，这里就是全部线索。
+struct RunLogView: View {
+    @State private var text = ""
+    @State private var copied = false
+
+    var body: some View {
+        ScrollView {
+            Text(text.isEmpty ? String(localized: "(empty)") : text)
+                .font(.caption.monospaced())
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+        }
+        .navigationTitle("Run Log")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(copied ? String(localized: "Copied") : String(localized: "Copy")) {
+                    UIPasteboard.general.string = text
+                    copied = true
+                    Task {
+                        try? await Task.sleep(nanoseconds: 1_200_000_000)
+                        copied = false
+                    }
+                }
+            }
+        }
+        .onAppear { text = WCLogRead() }
     }
 }

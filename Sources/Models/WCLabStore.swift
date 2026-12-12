@@ -15,6 +15,47 @@ struct EnvironmentDetection {
     var hotStatus: WCLabHotUpdateStatus?
 }
 
+/// 正在跑环境检测的 store。用强引用身份比较：主 actor 上读，读写都在主 actor。
+@MainActor
+enum EnvironmentRunGate {
+    static var running = Set<ObjectIdentifier>()
+}
+
+/// 顶层、不隔离任何 actor 的启动器。主线程不在任何环节里等它，
+/// 同时自带超时：C 层真的卡住时也能把结果交回去，界面不被拖住。
+enum WCLabLauncher {
+    static func detect(timeout: TimeInterval = 40) async -> EnvironmentDetection? {
+        await withCheckedContinuation { (continuation: CheckedContinuation<EnvironmentDetection?, Never>) in
+            let box = DetectionBox(continuation)
+            DispatchQueue.global(qos: .userInitiated).async {
+                WCLogMark("detect: worker running")
+                let result = WCLabStore.detectEnvironment()
+                WCLogMark("detect: worker finished")
+                box.finish(result)
+            }
+            DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
+                box.finish(nil)
+            }
+        }
+    }
+
+    /// 只让第一个结果生效：正常返回之后再超时也不会二次 resume。
+    private final class DetectionBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var continuation: CheckedContinuation<EnvironmentDetection?, Never>?
+        init(_ continuation: CheckedContinuation<EnvironmentDetection?, Never>) {
+            self.continuation = continuation
+        }
+        func finish(_ value: EnvironmentDetection?) {
+            lock.lock()
+            let pending = continuation
+            continuation = nil
+            lock.unlock()
+            pending?.resume(returning: value)
+        }
+    }
+}
+
 @MainActor
 final class WCLabStore: ObservableObject {
     /// 固定在 wclab 这个 Release，不跟 WCCC 的 latest 走。
@@ -275,11 +316,37 @@ final class WCLabStore: ObservableObject {
     // MARK: - 环境检测与自动定位
 
     func bootstrapEnvironment(showError: Bool = false) {
-        runTask(showsActivity: true) {
-            // 关键：这一整段是阻塞式 C 调用（容器枚举、沙盒授权、目录树扫描），
-            // 2.0.3 里它们在主 actor 上跑，失败慢的时候整个界面就点不动了。
-            // 现在放到后台执行器，主线程保持可点，结果再回主 actor 落地。
-            let detection = await Self.detectEnvironment()
+        let owner = ObjectIdentifier(self)
+        guard !EnvironmentRunGate.running.contains(owner) else { return }
+        EnvironmentRunGate.running.insert(owner)
+        showsActivity = true
+        WCLogMark("detect: begin")
+
+        // 看门狗：C 层万一卡住（某个 XPC 调用要不到回复、目录扫描跑不完），
+        // 45 秒后也要把界面恢复成"可操作"，不能一直转圈。
+        let watchdog = Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 45 * 1_000_000_000)
+            guard let self, EnvironmentRunGate.running.contains(owner) else { return }
+            EnvironmentRunGate.running.remove(owner)
+            self.showsActivity = false
+            WCLogMark("detect: watchdog fired, env check still blocked")
+            self.appendLog(String(localized: "Environment check is taking too long and was left running in the background. Open About ▸ Sandbox Self-Check to see where it stops."))
+            self.message = String(localized: "Environment check is taking too long. The app stays usable; run the sandbox self-check to see where it stops.")
+        }
+
+        Task { @MainActor [weak self] in
+            // 关键：走顶层的 nonisolated 启动器 + 全局队列，主 actor 完全不参与阻塞。
+            let detection = await WCLabLauncher.detect()
+            watchdog.cancel()
+            EnvironmentRunGate.running.remove(owner)
+            guard let self else { return }
+            self.showsActivity = false
+            guard let detection else {
+                WCLogMark("detect: gave up (no result)")
+                self.appendLog(String(localized: "Environment check did not return. Open About ▸ Sandbox Self-Check and read the log."))
+                return
+            }
+            WCLogMark("detect: result apps=\(detection.apps.count) canGrant=\(detection.canGrant)")
             self.apply(detection, showError: showError)
             if let dir = self.displayDirectory {
                 await self.reloadActiveSnapshotAsync(dir: dir)
@@ -287,9 +354,9 @@ final class WCLabStore: ObservableObject {
         }
     }
 
-    /// 真正干活的地方：全部跑在后台执行器上，不碰 UI 状态。
-    nonisolated static func detectEnvironment() async -> EnvironmentDetection {
-        await Task.detached(priority: .userInitiated) { () -> EnvironmentDetection in
+    /// 真正干活的地方：全部跑在后台队列上，不碰 UI 状态。
+    nonisolated static func detectEnvironment() -> EnvironmentDetection {
+        do {
             let group = WCResolvedAppGroup() ?? String(localized: "No App Group Available")
             let apps = WCWeChatApps().map {
                 WeChatAppInfo(containerPath: $0.containerPath,
@@ -337,7 +404,7 @@ final class WCLabStore: ObservableObject {
                                         canGrant: canGrant,
                                         grantReason: grantedReason(grantMethod: grantMethod, canGrant: canGrant),
                                         hotStatus: hotStatus)
-        }.value
+        }
     }
 
     private nonisolated static func grantedReason(grantMethod: NSString?, canGrant: Bool) -> String? {

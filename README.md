@@ -84,6 +84,18 @@ if showError && !canGrant {
   但那条路径在沙盒里未必能 `lstat` —— 上游 PoC 是先用一次直接书签解析把 `Library`
   签下来，**再**去 bookmark 里面的目录。
 
+### 5. 首次启动"点不动"：环境检测跑在主线程上
+
+`bootstrapEnvironment()` 里的 `runTask` 看起来是 `Task.detached`，但闭包是在
+`@MainActor` 类里声明的，会继承主 actor —— **容器枚举、沙盒授权、目录树扫描全部在主线程上
+同步执行**。2.0.3 里 hotd0g 失败得很快，所以只是"卡一下"；本分支补了多条兜底路由后，
+失败路径变长（每条都有超时），主线程被占住，欢迎页的「我已了解，继续」就直接点不动
+（上游 issue #17「2.0.2 依旧卡死在检测中」是同一个根因）。
+
+改法：把检测整段挪进 `nonisolated static func detectEnvironment()` + `Task.detached`，
+结果打包成 `EnvironmentDetection` 回主线程落地；C 层所有全局状态加递归锁串行化，整条
+授权阶梯再加 20 秒总预算，超时跳过剩余路由。欢迎页按钮因此始终可点。
+
 ---
 
 ## 这个分支改了什么

@@ -192,7 +192,7 @@ struct WCEggView: View {
                     Button("Restore Official Easter Eggs", role: .destructive) { asksRestore = true }
                         .disabled(model.busy || store.isBusy)
                 } footer: {
-                    Text("Writes back the official config from before the first change and deletes the images WCLab added.")
+                    Text("Writes back the official config from before the first change and deletes the images BugLab added.")
                 }
             }
         }

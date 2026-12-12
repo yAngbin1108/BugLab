@@ -12,12 +12,14 @@ struct AboutView: View {
             Section {
                 HStack(spacing: 10) {
                     BrandMark(size: 40)
-                    Text("WCLab")
+                    Text("BugLab")
                         .font(.headline)
                 }
                 .padding(.vertical, 2)
 
-                GitHubRow(title: "WCLab", url: "https://github.com/huami1314/WCLab")
+                GitHubRow(title: "BugLab", url: "https://github.com/yAngbin1108/BugLab")
+                GitHubRow(title: "Upstream WCLab", url: "https://github.com/huami1314/WCLab")
+                GitHubRow(title: "hotd0g", url: "https://github.com/lostfnm/hotd0g")
             }
 
             Section {

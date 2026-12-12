@@ -18,7 +18,7 @@ final class StarPromptController: ObservableObject {
 
     private let defaults = UserDefaults.standard
     private var didSchedule = false
-    private let repositoryURL = URL(string: "https://github.com/huami1314/WCLab")!
+    private let repositoryURL = URL(string: "https://github.com/yAngbin1108/BugLab")!
 
     private enum Key {
         static let state = "wclab.starPrompt.state"
@@ -70,9 +70,9 @@ struct StarPromptView: View {
                 }
 
                 VStack(spacing: 7) {
-                    Text(String(localized: "Enjoying WCLab?"))
+                    Text(String(localized: "Enjoying BugLab?"))
                         .font(.title2.bold())
-                    Text(String(localized: "If WCLab is useful to you, a GitHub star helps a lot."))
+                    Text(String(localized: "If BugLab is useful to you, a GitHub star helps a lot."))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)

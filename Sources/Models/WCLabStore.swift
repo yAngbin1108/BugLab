@@ -3,6 +3,18 @@
 import Foundation
 import SwiftUI
 
+/// 一次环境检测的结果，从后台线程带回主线程。
+struct EnvironmentDetection {
+    var groupName: String
+    var apps: [WeChatAppInfo]
+    var chosenPath: String?
+    var containerPath: String?
+    var accountDirectories: [String]
+    var canGrant: Bool
+    var grantReason: String?
+    var hotStatus: WCLabHotUpdateStatus?
+}
+
 @MainActor
 final class WCLabStore: ObservableObject {
     /// 固定在 wclab 这个 Release，不跟 WCCC 的 latest 走。
@@ -264,8 +276,21 @@ final class WCLabStore: ObservableObject {
 
     func bootstrapEnvironment(showError: Bool = false) {
         runTask(showsActivity: true) {
-            let group = WCResolvedAppGroup() ?? String(localized: "No App Group Available")
+            // 关键：这一整段是阻塞式 C 调用（容器枚举、沙盒授权、目录树扫描），
+            // 2.0.3 里它们在主 actor 上跑，失败慢的时候整个界面就点不动了。
+            // 现在放到后台执行器，主线程保持可点，结果再回主 actor 落地。
+            let detection = await Self.detectEnvironment()
+            self.apply(detection, showError: showError)
+            if let dir = self.displayDirectory {
+                await self.reloadActiveSnapshotAsync(dir: dir)
+            }
+        }
+    }
 
+    /// 真正干活的地方：全部跑在后台执行器上，不碰 UI 状态。
+    nonisolated static func detectEnvironment() async -> EnvironmentDetection {
+        await Task.detached(priority: .userInitiated) { () -> EnvironmentDetection in
+            let group = WCResolvedAppGroup() ?? String(localized: "No App Group Available")
             let apps = WCWeChatApps().map {
                 WeChatAppInfo(containerPath: $0.containerPath,
                               bundleID: $0.bundleID,
@@ -273,7 +298,7 @@ final class WCLabStore: ObservableObject {
             }
 
             // 优先用上次选的；它没有账号时换一个有账号的，不停在没登录过的新微信上。
-            let savedPath = self.defaults.string(forKey: self.kContainerPath)
+            let savedPath = UserDefaults.standard.string(forKey: "wclab.containerPath")
             var chosen = apps.first { $0.containerPath == savedPath } ?? apps.first
             var dirs: [String] = []
             if let first = chosen {
@@ -304,45 +329,54 @@ final class WCLabStore: ObservableObject {
             }
 
             let hotStatus = container.map { WCLabHotUpdate.inspect(inContainer: $0) }
+            return EnvironmentDetection(groupName: group,
+                                        apps: apps,
+                                        chosenPath: chosen?.containerPath,
+                                        containerPath: container,
+                                        accountDirectories: dirs,
+                                        canGrant: canGrant,
+                                        grantReason: grantedReason(grantMethod: grantMethod, canGrant: canGrant),
+                                        hotStatus: hotStatus)
+        }.value
+    }
 
-            await MainActor.run {
-                self.appGroupName = group
-                self.appGroupCandidates = WCAppGroupCandidates()
-                self.wechatApps = apps
-                self.selectedContainerPath = chosen?.containerPath ?? container
-                self.sandboxReady = canGrant
-                self.sandboxStatusText = canGrant ? String(localized: "Connected") : String(localized: "Unavailable")
-                self.containerPath = container
-                self.accounts = dirs.map(AccountSpace.init(path:))
-                let savedAccount = self.defaults.string(forKey: self.kAccountPath)
-                if let savedAccount, !savedAccount.isEmpty,
-                   self.accounts.contains(where: { $0.path == savedAccount }) {
-                    self.selectedAccountPath = savedAccount
-                } else {
-                    self.selectedAccountPath = nil   // 默认全部账号
-                }
-                if let hs = hotStatus { self.applyHotUpdate(hs) }
-                self.refreshCacheLockState()
-                let containerState = container == nil ? String(localized: "not found") : String(localized: "found")
-                self.appendLog(String(localized: "Environment check v\(self.appVersion): \(self.sandboxStatusText), WeChat container \(containerState), account directories: \(self.accounts.count)"))
-                for app in apps {
-                    let bundleID = app.bundleID.isEmpty ? String(localized: "unknown Bundle ID") : app.bundleID
-                    self.appendLog(String(localized: "WeChat: \(bundleID) → \(app.uuid)"))
-                }
-                if !canGrant {
-                    self.appendLog(String(localized: "Container access failed: \(grantMethod as String? ?? WCSandboxLastReason())"))
-                }
-                if showError && !canGrant {
-                    // 2.0.3 这里在容器没定位时永远显示"系统不支持或缺少 App Group"，
-                    // 把真正断掉的环节（hotd0g 哪条路由、为什么）全吞了。
-                    let reason = grantMethod as String? ?? WCSandboxLastReason()
-                    self.message = String(localized: "Sandbox access is unavailable (\(reason)).")
-                }
-            }
+    private nonisolated static func grantedReason(grantMethod: NSString?, canGrant: Bool) -> String? {
+        if canGrant { return nil }
+        if let text = grantMethod as String?, !text.isEmpty { return text }
+        return WCSandboxLastReason()
+    }
 
-            if let dir = await MainActor.run(body: { self.displayDirectory }) {
-                await self.reloadActiveSnapshotAsync(dir: dir)
-            }
+    private func apply(_ detection: EnvironmentDetection, showError: Bool) {
+        appGroupName = detection.groupName
+        appGroupCandidates = WCAppGroupCandidates()
+        wechatApps = detection.apps
+        selectedContainerPath = detection.chosenPath ?? detection.containerPath
+        sandboxReady = detection.canGrant
+        sandboxStatusText = detection.canGrant ? String(localized: "Connected") : String(localized: "Unavailable")
+        containerPath = detection.containerPath
+        accounts = detection.accountDirectories.map(AccountSpace.init(path:))
+        let savedAccount = defaults.string(forKey: kAccountPath)
+        if let savedAccount, !savedAccount.isEmpty,
+           accounts.contains(where: { $0.path == savedAccount }) {
+            selectedAccountPath = savedAccount
+        } else {
+            selectedAccountPath = nil   // 默认全部账号
+        }
+        if let hs = detection.hotStatus { applyHotUpdate(hs) }
+        refreshCacheLockState()
+        let containerState = detection.containerPath == nil ? String(localized: "not found") : String(localized: "found")
+        appendLog(String(localized: "Environment check v\(appVersion): \(sandboxStatusText), WeChat container \(containerState), account directories: \(accounts.count)"))
+        for app in detection.apps {
+            let bundleID = app.bundleID.isEmpty ? String(localized: "unknown Bundle ID") : app.bundleID
+            appendLog(String(localized: "WeChat: \(bundleID) → \(app.uuid)"))
+        }
+        if !detection.canGrant {
+            appendLog(String(localized: "Container access failed: \(detection.grantReason ?? "unknown")"))
+        }
+        if showError && !detection.canGrant {
+            // 2.0.3 这里在容器没定位时永远显示"系统不支持或缺少 App Group"，
+            // 把真正断掉的环节（hotd0g 哪条路由、为什么）全吞了。
+            message = String(localized: "Sandbox access is unavailable (\(detection.grantReason ?? "unknown reason")).")
         }
     }
 
@@ -794,7 +828,7 @@ final class WCLabStore: ObservableObject {
         let dirs = targetDirectories
         guard !dirs.isEmpty, !keys.isEmpty else { return }
         if onlyModified, !dirs.contains(where: { dir in keys.contains { loadOriginalSnapshot(dir: dir, key: $0) != nil } }) {
-            message = String(localized: "WCLab hasn't changed this feature, so there's nothing to restore.")
+            message = String(localized: "BugLab hasn't changed this feature, so there's nothing to restore.")
             return
         }
         runTask {

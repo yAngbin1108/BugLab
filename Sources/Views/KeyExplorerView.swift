@@ -41,7 +41,7 @@ struct KeyExplorerView: View {
                                         .lineLimit(2)
                                     Spacer(minLength: 6)
                                     if rec.isLabManaged {
-                                        Text("WCLab")
+                                        Text("BugLab")
                                             .font(.caption2)
                                             .foregroundStyle(.tint)
                                     }
@@ -61,7 +61,7 @@ struct KeyExplorerView: View {
                         }
                     }
                 } header: {
-                    Text(onlyLab ? String(localized: "Written by WCLab (\(filtered.count))") : "exptappkey (\(filtered.count))")
+                    Text(onlyLab ? String(localized: "Written by BugLab (\(filtered.count))") : "exptappkey (\(filtered.count))")
                 }
 
                 if filtered.isEmpty {
@@ -82,7 +82,7 @@ struct KeyExplorerView: View {
                     Button {
                         onlyLab = true
                     } label: {
-                        Label("Written by WCLab Only", systemImage: onlyLab ? "checkmark" : "")
+                        Label("Written by BugLab Only", systemImage: onlyLab ? "checkmark" : "")
                     }
                 } label: {
                     Image(systemName: onlyLab ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")

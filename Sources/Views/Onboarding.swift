@@ -105,7 +105,7 @@ struct OnboardingView: View {
                     HStack(spacing: 14) {
                         BrandMark(size: 52)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(String(localized: "Welcome to WCLab")).font(.title3.bold())
+                            Text(String(localized: "Welcome to BugLab")).font(.title3.bold())
                             Text(String(localized: "WeChat Lab")).font(.subheadline).foregroundStyle(.secondary)
                         }
                     }

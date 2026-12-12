@@ -32,6 +32,15 @@ static void WCHLog(NSString *format, ...) {
                                                       userInfo:@{@"message": message}];
 }
 
+/// 环境检测可能在后台线程跑，自检/诊断又可能同时点一下：整条通道的全局状态
+/// （连接、载体、缓存）都按这把锁串起来，避免两条线程互相把连接拆了。
+static NSRecursiveLock *WCHLock(void) {
+    static NSRecursiveLock *lock;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ lock = [NSRecursiveLock new]; });
+    return lock;
+}
+
 static NSString *const WCHServiceName = @"com.apple.siri.VoiceShortcuts.xpc";
 static NSString *const WCHContainersRoot = @"/private/var/mobile/Containers";
 static NSString *const WCHMediaRoot = @"/private/var/mobile/Media";
@@ -366,9 +375,9 @@ static BOOL WCHConnect(void) {
         dispatch_semaphore_signal(controlSemaphore);
     }
     if (dispatch_semaphore_wait(controlSemaphore,
-            dispatch_time(DISPATCH_TIME_NOW, (int64_t)(3 * NSEC_PER_SEC))) != 0) {
+            dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2 * NSEC_PER_SEC))) != 0) {
         controlReplied = NO;
-        controlNote = @"no reply in 3s";
+        controlNote = @"no reply in 2s";
     }
     WCHControlNote = controlNote ?: @"?";
     if (!controlReplied) {
@@ -827,11 +836,13 @@ static int64_t WCHotd0gGrantWithinBudget(NSString *path, NSString **method);
 
 int64_t WCHotd0gGrant(NSString *path, NSString **method) {
     if (method) *method = nil;
+    [WCHLock() lock];
     NSDate *began = [NSDate date];
     // 2.0.3 在这里给失败加 60 秒退避，而第一个调用往往就是枚举前的探测：它一失败，
     // 之后 60 秒内所有授权都直接返回 -15，用户重试也没用。退避去掉。
     int64_t result = WCHotd0gGrantWithinBudget(path, method);
     WCHLastCost = -[began timeIntervalSinceNow];
+    [WCHLock() unlock];
     return result;
 }
 
@@ -843,6 +854,7 @@ static int64_t WCHotd0gGrantWithinBudget(NSString *path, NSString **method) {
         return -9;
     }
 
+    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:20.0];
     NSMutableArray<NSString *> *trail = [NSMutableArray array];
     int64_t last = -12;
 
@@ -865,6 +877,10 @@ static int64_t WCHotd0gGrantWithinBudget(NSString *path, NSString **method) {
     NSArray<NSString *> *names = isLibrary ? @[@"direct-inode", @"direct-bookmark"]
                                            : @[@"direct-bookmark", @"photos-traversal", @"direct-inode"];
     for (NSUInteger i = 0; i < attempts.count; i++) {
+        if ([deadline timeIntervalSinceNow] <= 0.5) {
+            [trail addObject:@"budget exhausted, skipping the remaining routes"];
+            break;
+        }
         NSString *reason = nil;
         int64_t handle = attempts[i](&reason);
         [trail addObject:[NSString stringWithFormat:@"%@: %@", names[i], reason ?: (handle >= 0 ? @"ok" : @"?")]];
@@ -955,6 +971,7 @@ static NSString *WCHDescribeAccess(NSString *path) {
 
 /// 逐条把这条通道的每一步都跑一遍并写下来。侧载版出问题时，这一份文本就是全部线索。
 NSString *WCHotd0gSelfTest(void) {
+    [WCHLock() lock];
     NSMutableString *out = [NSMutableString string];
     [out appendString:@"── hotd0g ──\n"];
     [out appendFormat:@"service: %@\n", WCHServiceName];
@@ -989,6 +1006,7 @@ NSString *WCHotd0gSelfTest(void) {
         if (handle >= 0) WCHotd0gRelease(handle);
     }
     [out appendFormat:@"\nlast ladder: %@\n", WCHLastLadder ?: @"-"];
+    [WCHLock() unlock];
     return out;
 }
 

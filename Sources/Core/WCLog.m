@@ -15,27 +15,27 @@
 #import <dlfcn.h>
 
 // NSLog 的底层入口是私有符号：用 dlsym 取，不在链接期依赖它。
-typedef void (*WCLogCStringFunction)(const char *, unsigned, BOOL);
+typedef void (*WCLogHandler)(const char *, unsigned, BOOL);
+typedef void (*WCLogHandlerSetter)(WCLogHandler);
 
 static void WCLogStringHandler(const char *string, unsigned length, BOOL withSyslogBanner);
-static WCLogCStringFunction gLogHook;   // _NSSetLogCStringFunction，能拿到才装
+static WCLogHandler gPreviousLog;
 
-/// 安装 NSLog 钩子，返回系统原来的实现（拿不到私有符号就返回 NULL，只靠异常栈）。
-static WCLogCStringFunction WCInstallLogHook(void) {
+/// 把 NSLog 改成先落盘再交给系统原来的实现。拿不到私有符号时什么也不做（还有异常栈兜底）。
+static void WCInstallLogHook(void) {
     static dispatch_once_t once;
+    static WCLogHandlerSetter setter;
     dispatch_once(&once, ^{
         void *foundation = dlopen("/System/Library/Frameworks/Foundation.framework/Foundation", RTLD_LAZY);
-        gLogHook = foundation ? (WCLogCStringFunction)dlsym(foundation, "_NSSetLogCStringFunction") : NULL;
+        setter = foundation ? (WCLogHandlerSetter)dlsym(foundation, "_NSSetLogCStringFunction") : NULL;
     });
-    if (!gLogHook) return NULL;
-    return gLogHook(WCLogStringHandler);
+    if (setter) setter(WCLogStringHandler);
 }
 
 static os_unfair_lock gLock = OS_UNFAIR_LOCK_INIT;   // 只保护小段的缓存变量
 static pthread_mutex_t gFileLock = PTHREAD_MUTEX_INITIALIZER;
 static NSString *gLogPath;
 static unsigned long long gBytes;
-static void (*gPreviousLog)(const char *, unsigned, BOOL);
 
 static void WCAppend(NSString *line) {
     if (!line.length) return;
@@ -71,6 +71,7 @@ static void WCAppend(NSString *line) {
 
 /// NSLog 的底层入口：拿到的已经带好时间戳/进程名。先落盘，再交给系统原来的实现。
 static void WCLogStringHandler(const char *string, unsigned length, BOOL withSyslogBanner) {
+    (void)withSyslogBanner;
     if (string && length) {
         NSString *text = [[NSString alloc] initWithBytes:string length:length encoding:NSUTF8StringEncoding];
         WCAppend(text ?: @"");
@@ -97,7 +98,7 @@ void WCLogOpenSession(void) {
         if (![fm fileExistsAtPath:path]) [fm createFileAtPath:path contents:nil attributes:nil];
         WCAppend([NSString stringWithFormat:@"\n==== %@  launch pid=%d ====\n",
                   [NSDate date], getpid()]);
-        gPreviousLog = WCInstallLogHook();
+        WCInstallLogHook();
         gPreviousExceptionHandler = NSGetUncaughtExceptionHandler();
         NSSetUncaughtExceptionHandler(WCExceptionHandler);
     });

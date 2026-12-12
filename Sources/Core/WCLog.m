@@ -17,14 +17,18 @@
 // NSLog 的底层入口是私有符号：用 dlsym 取，不在链接期依赖它。
 typedef void (*WCLogCStringFunction)(const char *, unsigned, BOOL);
 
-static WCLogCStringFunction WCHookFunction(void) {
-    static WCLogCStringFunction function;
+static void WCLogStringHandler(const char *string, unsigned length, BOOL withSyslogBanner);
+static WCLogCStringFunction gLogHook;   // _NSSetLogCStringFunction，能拿到才装
+
+/// 安装 NSLog 钩子，返回系统原来的实现（拿不到私有符号就返回 NULL，只靠异常栈）。
+static WCLogCStringFunction WCInstallLogHook(void) {
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         void *foundation = dlopen("/System/Library/Frameworks/Foundation.framework/Foundation", RTLD_LAZY);
-        function = foundation ? (WCLogCStringFunction)dlsym(foundation, "_NSSetLogCStringFunction") : NULL;
+        gLogHook = foundation ? (WCLogCStringFunction)dlsym(foundation, "_NSSetLogCStringFunction") : NULL;
     });
-    return function;
+    if (!gLogHook) return NULL;
+    return gLogHook(WCLogStringHandler);
 }
 
 static os_unfair_lock gLock = OS_UNFAIR_LOCK_INIT;   // 只保护小段的缓存变量
@@ -84,8 +88,8 @@ static void WCExceptionHandler(NSException *exception) {
 }
 
 void WCLogOpenSession(void) {
-    static pthread_once_t once = PTHREAD_ONCE_INIT;
-    pthread_once(&once, ^{
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
         NSString *documents = NSSearchPathForDirectoriesInDomains(NSDocumentDirectory, NSUserDomainMask, YES).firstObject;
         NSString *path = [documents stringByAppendingPathComponent:@"wclab.log"];
         // 每次启动追加一个分隔，方便看"这一次"从哪开始。
@@ -93,8 +97,7 @@ void WCLogOpenSession(void) {
         if (![fm fileExistsAtPath:path]) [fm createFileAtPath:path contents:nil attributes:nil];
         WCAppend([NSString stringWithFormat:@"\n==== %@  launch pid=%d ====\n",
                   [NSDate date], getpid()]);
-        WCLogCStringFunction hook = WCHookFunction();
-        if (hook) gPreviousLog = hook(WCLogStringHandler);
+        gPreviousLog = WCInstallLogHook();
         gPreviousExceptionHandler = NSGetUncaughtExceptionHandler();
         NSSetUncaughtExceptionHandler(WCExceptionHandler);
     });

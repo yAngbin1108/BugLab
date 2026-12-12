@@ -1,0 +1,9 @@
+build/
+.DS_Store
+xcuserdata/
+*.xcuserstate
+*.ipa
+*.p12
+*.mobileprovision
+.claude/
+AGENTS.md

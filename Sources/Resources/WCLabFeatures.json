@@ -1,0 +1,627 @@
+{
+  "timestamp": 1796828051,
+  "categories": [
+    {
+      "id": "visual",
+      "title": "界面与视觉",
+      "symbol": "sparkles",
+      "i18n": {
+        "en": {
+          "title": "Interface"
+        },
+        "zh-Hant": {
+          "title": "介面與視覺"
+        },
+        "vi": {
+          "title": "Giao diện"
+        }
+      }
+    },
+    {
+      "id": "chat",
+      "title": "聊天体验",
+      "symbol": "bubble.left.and.bubble.right",
+      "i18n": {
+        "en": {
+          "title": "Chats"
+        },
+        "zh-Hant": {
+          "title": "聊天體驗"
+        },
+        "vi": {
+          "title": "Trò chuyện"
+        }
+      }
+    },
+    {
+      "id": "moments",
+      "title": "朋友圈",
+      "symbol": "camera.aperture",
+      "i18n": {
+        "en": {
+          "title": "Moments"
+        },
+        "zh-Hant": {
+          "title": "朋友圈"
+        },
+        "vi": {
+          "title": "Khoảnh khắc"
+        }
+      }
+    },
+    {
+      "id": "utility",
+      "title": "实用功能",
+      "symbol": "wrench.and.screwdriver",
+      "i18n": {
+        "en": {
+          "title": "Tools"
+        },
+        "zh-Hant": {
+          "title": "實用功能"
+        },
+        "vi": {
+          "title": "Tiện ích"
+        }
+      }
+    },
+    {
+      "id": "experimental",
+      "title": "实验性",
+      "symbol": "testtube.2",
+      "i18n": {
+        "en": {
+          "title": "Experimental"
+        },
+        "zh-Hant": {
+          "title": "實驗性"
+        },
+        "vi": {
+          "title": "Đang thử nghiệm"
+        }
+      }
+    }
+  ],
+  "features": [
+    {
+      "id": "clicfg_ios26_redesign_enabled",
+      "title": "液态玻璃界面",
+      "desc": "在非 iPhone Duo 机型上启用微信 8.0.81 液态玻璃界面设计。",
+      "category": "visual",
+      "keys": [
+        {
+          "key": "clicfg_ios26_redesign_enabled",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Liquid Glass Interface",
+          "desc": "Turns on WeChat 8.0.81's Liquid Glass design on iPhones other than iPhone Duo."
+        },
+        "zh-Hant": {
+          "title": "液態玻璃介面",
+          "desc": "在非 iPhone Duo 機型上啟用微信 8.0.81 液態玻璃介面設計。"
+        },
+        "vi": {
+          "title": "Giao diện Liquid Glass",
+          "desc": "Bật thiết kế Liquid Glass của WeChat 8.0.81 trên các iPhone không phải iPhone Duo."
+        }
+      }
+    },
+    {
+      "id": "clicfg_video_msg_new_interaction",
+      "title": "全屏视频新交互",
+      "desc": "全屏看视频换用新的底部控制条和进度条，可保存视频帧；开了液态玻璃界面要一起打开。",
+      "category": "visual",
+      "keys": [
+        {
+          "key": "clicfg_video_msg_new_interaction",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "New Full-Screen Video Controls",
+          "desc": "Full-screen video gets the new bottom controls and progress bar, and you can save video frames. Turn this on together with Liquid Glass Interface."
+        },
+        "zh-Hant": {
+          "title": "全螢幕影片新互動",
+          "desc": "全螢幕看影片換用新的底部控制列和進度條，可儲存影片畫面；開了液態玻璃介面要一起開啟。"
+        },
+        "vi": {
+          "title": "Điều khiển video toàn màn hình mới",
+          "desc": "Video toàn màn hình dùng thanh điều khiển và thanh tiến trình mới, có thể lưu khung hình video. Hãy bật cùng Giao diện Liquid Glass."
+        }
+      }
+    },
+    {
+      "id": "clicfg_main_frame_menu_search_entry",
+      "title": "首页右上角搜索",
+      "desc": "首页顶部搜索框滑出后，在右上角加号旁显示搜索入口（8.0.71+）。",
+      "category": "visual",
+      "keys": [
+        {
+          "key": "clicfg_main_frame_menu_search_entry",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Search Button on Chats",
+          "desc": "After the search bar scrolls away on Chats, a search button appears next to + at the top right (8.0.71+)."
+        },
+        "zh-Hant": {
+          "title": "首頁右上角搜尋",
+          "desc": "首頁頂部搜尋框滑出後，在右上角加號旁顯示搜尋入口（8.0.71+）。"
+        },
+        "vi": {
+          "title": "Nút tìm kiếm ở trang Trò chuyện",
+          "desc": "Khi thanh tìm kiếm cuộn khỏi trang Trò chuyện, nút tìm kiếm sẽ hiện cạnh dấu + ở góc trên bên phải (8.0.71+)."
+        }
+      }
+    },
+    {
+      "id": "clicfg_main_session_aggregation_enable",
+      "title": "双击未读视图",
+      "desc": "双击底部「微信」标签打开未读消息聚合视图。",
+      "category": "visual",
+      "keys": [
+        {
+          "key": "clicfg_main_session_aggregation_enable",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Double-Tap for Unread",
+          "desc": "Double-tap the Chats tab to open a view of all unread messages."
+        },
+        "zh-Hant": {
+          "title": "雙擊未讀視圖",
+          "desc": "雙擊底部「微信」標籤開啟未讀訊息聚合視圖。"
+        },
+        "vi": {
+          "title": "Nhấn đúp xem tin chưa đọc",
+          "desc": "Nhấn đúp thẻ Trò chuyện để mở chế độ xem gộp các tin nhắn chưa đọc."
+        }
+      }
+    },
+    {
+      "id": "clicfg_apns_content_new_setting_ui",
+      "title": "通知显示头像",
+      "desc": "启用系统通知设置中的头像显示选项。",
+      "category": "visual",
+      "keys": [
+        {
+          "key": "clicfg_apns_content_new_setting_ui",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Profile Photos in Notifications",
+          "desc": "Adds the option to show profile photos in notification settings."
+        },
+        "zh-Hant": {
+          "title": "通知顯示大頭貼",
+          "desc": "啟用系統通知設定中的大頭貼顯示選項。"
+        },
+        "vi": {
+          "title": "Ảnh đại diện trong thông báo",
+          "desc": "Bật tùy chọn hiển thị ảnh đại diện trong cài đặt thông báo."
+        }
+      }
+    },
+    {
+      "id": "dark_bubble_style",
+      "title": "深色气泡",
+      "desc": "深色模式下聊天气泡换用新配色。",
+      "category": "visual",
+      "keys": [
+        {
+          "key": "clicfg_dark_bubble_style",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Dark Bubbles",
+          "desc": "Chat bubbles use new colors in Dark Mode."
+        },
+        "zh-Hant": {
+          "title": "深色氣泡",
+          "desc": "深色模式下聊天氣泡換用新配色。"
+        },
+        "vi": {
+          "title": "Bong bóng tối",
+          "desc": "Bong bóng chat dùng màu mới ở Chế độ tối."
+        }
+      }
+    },
+    {
+      "id": "new_contacts_search",
+      "title": "通讯录独立搜索",
+      "desc": "换用新版通讯录：顶部入口合并，点搜索框进只搜联系人的独立搜索页，不再跳到全局搜索。",
+      "category": "visual",
+      "keys": [
+        {
+          "key": "clicfg_use_new_contacts_vc",
+          "value": "1"
+        },
+        {
+          "key": "clicfg_use_contacts_search_page",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Contacts Search",
+          "desc": "Switches to the new Contacts: the top entries are merged, and the search bar opens a page that searches only contacts instead of global search."
+        },
+        "zh-Hant": {
+          "title": "通訊錄獨立搜尋",
+          "desc": "換用新版通訊錄：頂部入口合併，點搜尋框進只搜聯絡人的獨立搜尋頁，不再跳到全域搜尋。"
+        },
+        "vi": {
+          "title": "Tìm kiếm riêng trong Danh bạ",
+          "desc": "Dùng Danh bạ mới: gộp các mục ở trên cùng, nhấn thanh tìm kiếm sẽ mở trang chỉ tìm liên hệ thay vì tìm kiếm chung."
+        }
+      }
+    },
+    {
+      "id": "clicfg_new_friend_time_display_open_switch",
+      "title": "新的朋友显示时间",
+      "desc": "「新的朋友」列表每条申请下面显示时间。",
+      "category": "visual",
+      "keys": [
+        {
+          "key": "clicfg_new_friend_time_display_open_switch",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Times in New Friends",
+          "desc": "Shows the time under each request in New Friends."
+        },
+        "zh-Hant": {
+          "title": "新的朋友顯示時間",
+          "desc": "「新的朋友」列表每條申請下面顯示時間。"
+        },
+        "vi": {
+          "title": "Hiện thời gian ở Bạn bè mới",
+          "desc": "Hiện thời gian dưới mỗi lời mời trong danh sách Bạn bè mới."
+        }
+      }
+    },
+    {
+      "id": "clicfg_chat_album_pagesheet_mode",
+      "title": "聊天窗半屏相册",
+      "desc": "聊天窗口点击相册时，以半屏 Sheet 方式展开相册选择器。",
+      "category": "chat",
+      "keys": [
+        {
+          "key": "clicfg_chat_album_pagesheet_mode",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Half-Sheet Photos in Chats",
+          "desc": "Tapping Photos in a chat opens the photo picker as a half-height sheet."
+        },
+        "zh-Hant": {
+          "title": "聊天視窗半螢幕相簿",
+          "desc": "聊天視窗點擊相簿時，以半螢幕 Sheet 方式展開相簿選擇器。"
+        },
+        "vi": {
+          "title": "Chọn ảnh nửa màn hình trong chat",
+          "desc": "Khi nhấn Ảnh trong cuộc trò chuyện, trình chọn ảnh sẽ mở dạng Sheet nửa màn hình."
+        }
+      }
+    },
+    {
+      "id": "clicfg_multimsg_copy_open_type",
+      "title": "新版多选复制",
+      "desc": "启用微信新版消息多选复制（8.0.71+，复制后使用微信自带粘贴发送）。",
+      "category": "chat",
+      "keys": [
+        {
+          "key": "clicfg_multimsg_copy_open_type",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "New Multi-Select Copy",
+          "desc": "Turns on WeChat's new copy for multiple selected messages (8.0.71+). Use WeChat's own paste to send them."
+        },
+        "zh-Hant": {
+          "title": "新版多選複製",
+          "desc": "啟用微信新版訊息多選複製（8.0.71+，複製後使用微信內建貼上傳送）。"
+        },
+        "vi": {
+          "title": "Sao chép nhiều tin nhắn kiểu mới",
+          "desc": "Bật tính năng sao chép nhiều tin nhắn mới của WeChat (8.0.71+), sau khi sao chép hãy dùng chức năng dán của WeChat để gửi."
+        }
+      }
+    },
+    {
+      "id": "clicfg_msg_media_group_enabled",
+      "title": "图片堆叠合并",
+      "desc": "连续发送的多张图片折叠为堆叠卡片展示。",
+      "category": "chat",
+      "keys": [
+        {
+          "key": "clicfg_msg_media_group_enabled",
+          "value": "2"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Stacked Photos",
+          "desc": "Several photos sent in a row are shown as one stacked card."
+        },
+        "zh-Hant": {
+          "title": "圖片堆疊合併",
+          "desc": "連續傳送的多張圖片摺疊為堆疊卡片顯示。"
+        },
+        "vi": {
+          "title": "Gộp ảnh thành chồng",
+          "desc": "Nhiều ảnh gửi liên tiếp sẽ hiển thị gộp thành một chồng thẻ."
+        }
+      }
+    },
+    {
+      "id": "moments_flutter_user_page",
+      "title": "朋友圈个人页改版",
+      "desc": "新版 Flutter 个人页：年/月/日分栏与相册入口，「我 → 朋友圈」走新版入口。",
+      "category": "moments",
+      "keys": [
+        {
+          "key": "clicfg_moments_flutter_user_page",
+          "value": "1"
+        },
+        {
+          "key": "clicfg_moments_jump_to_self_page",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "New Moments Profile",
+          "desc": "The new Flutter profile page with year/month/day sections and an album entry. Me → Moments opens the new page."
+        },
+        "zh-Hant": {
+          "title": "朋友圈個人頁改版",
+          "desc": "新版 Flutter 個人頁：年/月/日分欄與相簿入口，「我 → 朋友圈」走新版入口。"
+        },
+        "vi": {
+          "title": "Trang cá nhân Khoảnh khắc mới",
+          "desc": "Trang cá nhân Flutter mới với các mục năm/tháng/ngày và lối vào album; Tôi → Khoảnh khắc mở trang mới."
+        }
+      }
+    },
+    {
+      "id": "moments_like_easter_egg",
+      "title": "朋友圈点赞彩蛋",
+      "desc": "浏览朋友圈、自己发的动态被点赞、个人相册页显示点赞彩蛋。",
+      "category": "moments",
+      "keys": [
+        {
+          "key": "clicfg_moments_like_easter_egg_browse_enabled_2026",
+          "value": "1"
+        },
+        {
+          "key": "clicfg_moments_like_easter_egg_post_enabled_2026",
+          "value": "1"
+        },
+        {
+          "key": "clicfg_moments_like_easter_egg_album_enabled_2026",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Easter Eggs for Likes in Moments",
+          "desc": "Shows Easter eggs for likes while browsing Moments, when your own posts get likes, and on your album page."
+        },
+        "zh-Hant": {
+          "title": "朋友圈按讚彩蛋",
+          "desc": "瀏覽朋友圈、自己發的動態被按讚、個人相簿頁顯示按讚彩蛋。"
+        },
+        "vi": {
+          "title": "Trứng Phục sinh cho lượt thích ở Khoảnh khắc",
+          "desc": "Hiện Trứng Phục sinh cho lượt thích khi xem Khoảnh khắc, khi bài của bạn được thích và ở trang album cá nhân."
+        }
+      }
+    },
+    {
+      "id": "moments_like_easter_egg_confetti",
+      "title": "点赞彩蛋撒花",
+      "desc": "点赞彩蛋带撒花效果，不受活动时间限制。需同时开启「朋友圈点赞彩蛋」。",
+      "category": "moments",
+      "keys": [
+        {
+          "key": "clicfg_moments_like_easter_egg_confetti_enabled_2026",
+          "value": "1"
+        },
+        {
+          "key": "clicfg_moments_like_easter_egg_confetti_ignore_active_time_2026",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Confetti for Like Easter Eggs",
+          "desc": "Adds confetti to Easter eggs for likes, regardless of campaign dates. Turn on Easter Eggs for Likes in Moments as well."
+        },
+        "zh-Hant": {
+          "title": "按讚彩蛋撒花",
+          "desc": "按讚彩蛋帶撒花效果，不受活動時間限制。需同時開啟「朋友圈按讚彩蛋」。"
+        },
+        "vi": {
+          "title": "Hoa giấy cho Trứng Phục sinh lượt thích",
+          "desc": "Thêm hiệu ứng hoa giấy cho Trứng Phục sinh lượt thích, không giới hạn thời gian sự kiện. Cần bật cả “Trứng Phục sinh cho lượt thích ở Khoảnh khắc”."
+        }
+      }
+    },
+    {
+      "id": "moments_post_without_action_sheet",
+      "title": "发朋友圈直接进相册",
+      "desc": "点朋友圈右上角相机不再弹出「拍摄 / 从相册选择」，直接进相册，拍摄按钮放在相册里。",
+      "category": "moments",
+      "keys": [
+        {
+          "key": "clicfg_moments_post_without_action_sheet",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Post to Moments from Photos",
+          "desc": "The camera button at the top right of Moments opens your photos directly instead of asking Camera / Choose from Photos. The camera button is inside the photo picker."
+        },
+        "zh-Hant": {
+          "title": "發朋友圈直接進相簿",
+          "desc": "點朋友圈右上角相機不再彈出「拍攝 / 從照片圖庫選擇」，直接進相簿，拍攝按鈕放在相簿裡。"
+        },
+        "vi": {
+          "title": "Đăng Khoảnh khắc vào thẳng Ảnh",
+          "desc": "Nhấn máy ảnh ở góc trên bên phải Khoảnh khắc sẽ mở thẳng Ảnh thay vì hỏi “Camera / Chọn từ Ảnh”; nút chụp nằm trong trình chọn ảnh."
+        }
+      }
+    },
+    {
+      "id": "clicfg_voip_ignore_ability_enhancement",
+      "title": "1小时内隐藏来电",
+      "desc": "来电铃声页新增「1 小时内隐藏他的来电」选项（8.0.72+）。",
+      "category": "utility",
+      "keys": [
+        {
+          "key": "clicfg_voip_ignore_ability_enhancement",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Hide Calls for 1 Hour",
+          "desc": "Adds “Hide his calls for 1 hour” to the incoming call screen (8.0.72+)."
+        },
+        "zh-Hant": {
+          "title": "1小時內隱藏來電",
+          "desc": "來電鈴聲頁新增「1 小時內隱藏他的來電」選項（8.0.72+）。"
+        },
+        "vi": {
+          "title": "Ẩn cuộc gọi trong 1 giờ",
+          "desc": "Thêm tùy chọn “Ẩn cuộc gọi của anh ấy trong 1 giờ” ở màn hình cuộc gọi đến (8.0.72+)."
+        }
+      }
+    },
+    {
+      "id": "clicfg_ting_single_audio_auto_play",
+      "title": "连续朗读",
+      "desc": "启用旧版「从当前听」连续朗读能力。",
+      "category": "utility",
+      "keys": [
+        {
+          "key": "clicfg_ting_single_audio_auto_play",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Continuous Read Aloud",
+          "desc": "Brings back the old Continue Playing option for reading messages aloud one after another."
+        },
+        "zh-Hant": {
+          "title": "連續朗讀",
+          "desc": "啟用舊版「從目前聽」連續朗讀能力。"
+        },
+        "vi": {
+          "title": "Đọc to liên tục",
+          "desc": "Bật lại tùy chọn “Tiếp tục phát” cũ để đọc to các tin nhắn liên tiếp."
+        }
+      }
+    },
+    {
+      "id": "clicfg_quick_edit_contact_remark_switch",
+      "title": "个人主页快速备注",
+      "desc": "联系人个人主页右上角新增快速编辑备注入口。",
+      "category": "utility",
+      "keys": [
+        {
+          "key": "clicfg_quick_edit_contact_remark_switch",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Quick Remarks on Profiles",
+          "desc": "Adds a button at the top right of a contact's profile to edit the remark quickly."
+        },
+        "zh-Hant": {
+          "title": "個人主頁快速備註",
+          "desc": "聯絡人個人主頁右上角新增快速編輯備註入口。"
+        },
+        "vi": {
+          "title": "Sửa ghi chú nhanh trên trang cá nhân",
+          "desc": "Thêm nút sửa ghi chú nhanh ở góc trên bên phải trang cá nhân của liên hệ."
+        }
+      }
+    },
+    {
+      "id": "clicfg_inviter_user_all_member_can_see",
+      "title": "群成员进群方式可见",
+      "desc": "非群主与管理员也可在群成员资料中查看邀请人或扫码进群方式。",
+      "category": "utility",
+      "keys": [
+        {
+          "key": "clicfg_inviter_user_all_member_can_see",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "See How Members Joined",
+          "desc": "Members who aren't the owner or an admin can also see on a member's profile who invited them or whether they joined by QR code."
+        },
+        "zh-Hant": {
+          "title": "群組成員入群方式可見",
+          "desc": "非群主與管理員也可在群組成員資料中查看邀請人或掃碼入群方式。"
+        },
+        "vi": {
+          "title": "Xem cách thành viên vào nhóm",
+          "desc": "Thành viên không phải chủ nhóm hay quản trị viên cũng xem được người mời hoặc việc vào nhóm bằng mã QR trong hồ sơ thành viên."
+        }
+      }
+    },
+    {
+      "id": "clicfg_login_passkey_entry_ios",
+      "title": "通行密钥",
+      "desc": "国区账号也能在「账号与安全」里创建通行密钥。",
+      "category": "experimental",
+      "keys": [
+        {
+          "key": "clicfg_login_passkey_entry_ios",
+          "value": "1"
+        }
+      ],
+      "i18n": {
+        "en": {
+          "title": "Passkey",
+          "desc": "Accounts registered in mainland China can also create a passkey in Account Security."
+        },
+        "zh-Hant": {
+          "title": "通行金鑰",
+          "desc": "國區帳號也能在「賬號與安全」裡建立通行金鑰。"
+        },
+        "vi": {
+          "title": "Mật mã (Passkey)",
+          "desc": "Tài khoản đăng ký ở Trung Quốc đại lục cũng tạo được mật mã trong “Bảo mật tài khoản”."
+        }
+      }
+    }
+  ]
+}

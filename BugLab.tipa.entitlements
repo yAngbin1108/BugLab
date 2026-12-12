@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  巨魔（TrollStore）版 entitlements，由 ldid 伪签进二进制，装包时 TrollStore 保留。
+  照能用的巨魔 GUI app（TrollFools）那套来，取其中文件访问 + GUI 相关的子集：
+
+  - no-sandbox：去掉沙盒、拿到全盘读写；按 README 这个选项仍保留 app 自己的数据容器，所以能正常启动。
+    （不加 container-required=false / no-container，那两个会真的拿掉容器，iOS 16 上启动即被杀。）
+  - platform-application：GUI app 脱沙盒后要靠它当「平台二进制」才连得上 backboardd / frontboard 等渲染和场景服务，
+    否则启动就被杀、还不留日志。
+  - IOKit 用户客户端例外：platform-application 会收紧 IOKit，GUI 渲染需要 IOSurface / IOMobileFramebuffer / AGXDevice 等。
+  - AppDataContainers / AppBundles / container-manager / MobileContainerManager.*：访问别的 App 的数据容器和安装包（微信容器就在这里）。
+  - exception.files 根路径读写 + file-read-data + open-by-id：全盘文件读写兜底。
+-->
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.buglab.app</string>
+	</array>
+
+	<key>com.apple.private.security.no-sandbox</key>
+	<true/>
+	<key>platform-application</key>
+	<true/>
+
+	<key>com.apple.private.security.storage.AppDataContainers</key>
+	<true/>
+	<key>com.apple.private.security.storage.AppBundles</key>
+	<true/>
+	<key>com.apple.private.security.container-manager</key>
+	<true/>
+	<key>com.apple.private.MobileContainerManager.allowed</key>
+	<true/>
+	<key>com.apple.private.MobileContainerManager.lookup</key>
+	<true/>
+	<key>com.apple.private.MobileContainerManager.otherIdLookup</key>
+	<true/>
+
+	<key>com.apple.security.exception.files.absolute-path.read-write</key>
+	<array>
+		<string>/</string>
+	</array>
+	<key>file-read-data</key>
+	<true/>
+	<key>com.apple.private.vfs.open-by-id</key>
+	<true/>
+
+	<key>com.apple.security.iokit-user-client-class</key>
+	<array>
+		<string>IOUserClient</string>
+		<string>IOSurfaceRootUserClient</string>
+		<string>IOMobileFramebufferUserClient</string>
+		<string>AGXDeviceUserClient</string>
+		<string>IOHDIXControllerUserClient</string>
+	</array>
+</dict>
+</plist>
